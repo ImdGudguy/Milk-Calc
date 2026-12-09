@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 
 class MainActivity : Activity() {
@@ -32,6 +33,7 @@ class MainActivity : Activity() {
             databaseEnabled = true
             allowFileAccess = true
         }
+        web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(Bridge(), "MilkNative")
         web.loadUrl("file:///android_asset/index.html")
         setContentView(web)

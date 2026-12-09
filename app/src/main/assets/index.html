@@ -352,6 +352,16 @@
   <div id="histList"></div>
 </div>
 
+<div id="confirmWrap" style="position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(4,7,14,.62);backdrop-filter:blur(4px);padding:26px">
+  <div style="background:linear-gradient(180deg,#1b2340,#10162a);border:1px solid var(--glass-b);border-radius:20px;padding:20px;max-width:340px;width:100%;box-shadow:0 20px 50px -10px rgba(0,0,0,.6)">
+    <div id="confirmMsg" style="font-size:14.5px;line-height:1.55;margin-bottom:18px"></div>
+    <div class="row2">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
+      <button class="btn" id="confirmYes" style="background:var(--red);color:#fff" onclick="doConfirm()">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -484,18 +494,29 @@ function saveSettings(){
   cfg.rem.time=document.getElementById('remTime').value||'08:00';
   saveAll();scheduleReminder();render();closeAll();toast('Saved');
 }
-function resetMonth(){if(confirm('Clear all entries, edits and payment for '+MON[view.m]+' '+view.y+'?')){
-  const dn=daysIn(view.y,view.m);for(let d=1;d<=dn;d++)delete ov[dk(view.y,view.m,d)];
-  delete act[mk(view.y,view.m)];delete pay[mk(view.y,view.m)];
-  saveAll();render();closeAll();toast('Month reset');}}
-function resetAllData(){
-  if(!confirm('Erase ALL data for every month, including payments and settings? This cannot be undone.'))return;
-  try{['mc.ov','mc.pay','mc.active','mc.cfg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
-  ov={};pay={};act={};
-  cfg={price:60,mode:'flat',def:1.5,week:[1.5,1.5,1.5,1.5,1.5,1.5,1.5],vendor:'',rem:{on:false,time:'08:00'}};
-  view=curReal();
-  scheduleReminder();render();closeAll();toast('All data erased');
+function resetMonth(){
+  askConfirm('Clear all entries, edits and payment for '+MON[view.m]+' '+view.y+'?','Reset',function(){
+    const dn=daysIn(view.y,view.m);for(let d=1;d<=dn;d++)delete ov[dk(view.y,view.m,d)];
+    delete act[mk(view.y,view.m)];delete pay[mk(view.y,view.m)];
+    saveAll();render();closeAll();toast('Month reset');
+  });
 }
+function resetAllData(){
+  askConfirm('Erase ALL data for every month, including payments and settings? This cannot be undone.','Erase all',function(){
+    try{['mc.ov','mc.pay','mc.active','mc.cfg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+    ov={};pay={};act={};
+    cfg={price:60,mode:'flat',def:1.5,week:[1.5,1.5,1.5,1.5,1.5,1.5,1.5],vendor:'',rem:{on:false,time:'08:00'}};
+    view=curReal();
+    scheduleReminder();render();closeAll();toast('All data erased');
+  });
+}
+let confirmCb=null;
+function askConfirm(msg,label,cb){confirmCb=cb;
+  document.getElementById('confirmMsg').textContent=msg;
+  document.getElementById('confirmYes').textContent=label||'Confirm';
+  document.getElementById('confirmWrap').style.display='flex';}
+function closeConfirm(){document.getElementById('confirmWrap').style.display='none';confirmCb=null;}
+function doConfirm(){const cb=confirmCb;closeConfirm();if(cb)cb();}
 function testReminder(){
   if(window.MilkNative&&window.MilkNative.testNotification){try{window.MilkNative.testNotification();toast('Test reminder sent');}catch(e){toast('Could not send');}return;}
   if('Notification' in window){
