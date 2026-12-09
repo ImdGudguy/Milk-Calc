@@ -11,15 +11,17 @@ import java.util.Calendar
 
 object ReminderScheduler {
 
-    private const val CH = "milk_reminder"
+    private const val CH = "milk_reminder_v2"
     private const val REQ = 1001
 
     fun ensureChannel(ctx: Context) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(CH) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(CH, "Milk reminder", NotificationManager.IMPORTANCE_DEFAULT)
-            )
+            val ch = NotificationChannel(CH, "Milk reminder", NotificationManager.IMPORTANCE_HIGH)
+            ch.description = "Daily reminder to log your milk"
+            ch.enableVibration(true)
+            ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            nm.createNotificationChannel(ch)
         }
     }
 
@@ -67,6 +69,7 @@ object ReminderScheduler {
             .setContentText("Don't forget to log today's milk")
             .setSmallIcon(R.drawable.ic_notify)
             .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
             .setContentIntent(open)
             .build()
         (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(7, n)
