@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,9 +33,21 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: MilkCalculator-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK to apk-output branch
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/MilkCalculator.apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git checkout -B apk-output
+          git rm -rfq . || true
+          cp /tmp/MilkCalculator.apk MilkCalculator.apk
+          git add MilkCalculator.apk
+          git commit -m "APK build output [skip ci]"
+          git push -f origin apk-output
