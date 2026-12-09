@@ -50,5 +50,10 @@ class MainActivity : Activity() {
             if (on) ReminderScheduler.schedule(this@MainActivity, time)
             else ReminderScheduler.cancel(this@MainActivity)
         }
+
+        @JavascriptInterface
+        fun testNotification() {
+            ReminderScheduler.notifyNow(this@MainActivity)
+        }
     }
 }

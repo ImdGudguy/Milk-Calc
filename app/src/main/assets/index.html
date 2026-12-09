@@ -218,6 +218,10 @@
     </div>
   </div>
 
+  <div id="startBanner" style="display:none;margin-top:14px">
+    <button class="act act-hist" style="width:100%" onclick="startMonth()">Start tracking <span id="sbMonth">this month</span></button>
+  </div>
+
   <div class="cal">
     <div class="wk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
     <div class="grid" id="grid"></div>
@@ -297,13 +301,17 @@
   </div>
   <div class="fld" id="remTimeBox" style="display:none"><label>REMINDER TIME</label>
     <div class="ib"><input id="remTime" type="time" value="08:00"></div></div>
+  <button class="btn btn-ghost" style="width:100%;margin-bottom:4px" onclick="testReminder()">Send a test reminder now</button>
+  <div class="s2" style="margin:6px 0 0">Reminders fire only in the installed app, not in a browser preview.</div>
 
-  <div class="row2" style="margin-top:6px">
+  <div class="row2" style="margin-top:14px">
     <button class="btn btn-ghost" onclick="closeAll()">Cancel</button>
     <button class="btn btn-go" onclick="saveSettings()">Save</button>
   </div>
-  <div style="text-align:center;margin-top:14px">
-    <button style="background:none;border:none;color:var(--red);font-size:12px;cursor:pointer" onclick="resetMonth()">Reset this month's edits</button>
+  <div class="sec">RESET</div>
+  <div class="row2">
+    <button class="btn btn-ghost" onclick="resetMonth()">Reset this month</button>
+    <button class="btn btn-ghost" style="color:var(--red);border-color:rgba(242,129,124,.35)" onclick="resetAllData()">Erase all data</button>
   </div>
 </div>
 
@@ -354,18 +362,27 @@ const TODAY=new Date(); TODAY.setHours(0,0,0,0);
 let view={y:TODAY.getFullYear(),m:TODAY.getMonth()};
 let ov=ls('mc.ov',{});          // {"y-m-d": litres}
 let pay=ls('mc.pay',{});        // {"y-m": amountPaid}
+let act=ls('mc.active',{});     // {"y-m": true}  months that are actively tracked
 let cfg=Object.assign({price:60,mode:'flat',def:1.5,week:[1.5,1.5,1.5,1.5,1.5,1.5,1.5],vendor:'',rem:{on:false,time:'08:00'}}, ls('mc.cfg',{}));
 let editDay=null, editTmp=0, shownAmt=0, lastBill="", remTimer=null;
 
 function ls(k,d){try{return Object.assign({},d,JSON.parse(localStorage.getItem(k)||'null')||d)}catch(e){return d}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function saveAll(){put('mc.ov',ov);put('mc.pay',pay);put('mc.cfg',cfg)}
+function saveAll(){put('mc.ov',ov);put('mc.pay',pay);put('mc.active',act);put('mc.cfg',cfg)}
 function trim(n){return parseFloat((+n).toFixed(2))}
 function inr(n){return Math.round(n).toLocaleString('en-IN')}
 function mk(y,m){return y+'-'+m}
 function dk(y,m,d){return y+'-'+m+'-'+d}
 
-function baseQty(y,m,d){const wd=new Date(y,m,d).getDay();return cfg.mode==='week'?(+cfg.week[wd]||0):(+cfg.def||0)}
+function curReal(){return {y:TODAY.getFullYear(),m:TODAY.getMonth()}}
+function hasData(y,m){
+  if(pay[mk(y,m)]!=null) return true;
+  const p=y+'-'+m+'-';
+  return Object.keys(ov).some(k=>k.indexOf(p)===0);
+}
+function isActive(y,m){const c=curReal();return (y===c.y&&m===c.m)||!!act[mk(y,m)]||hasData(y,m);}
+function startMonth(){act[mk(view.y,view.m)]=true;saveAll();render();}
+function baseQty(y,m,d){if(!isActive(y,m))return 0;const wd=new Date(y,m,d).getDay();return cfg.mode==='week'?(+cfg.week[wd]||0):(+cfg.def||0)}
 function qty(y,m,d){const k=dk(y,m,d);return k in ov?ov[k]:baseQty(y,m,d)}
 function daysIn(y,m){return new Date(y,m+1,0).getDate()}
 function costOf(y,m){let t=0,dn=daysIn(y,m);for(let d=1;d<=dn;d++)t+=qty(y,m,d);return t*cfg.price}
@@ -417,6 +434,9 @@ function render(){
   const due=prevBalance(view.y,view.m)+cost-paidOf(view.y,view.m);
   const dl=document.getElementById('dueLine');
   dl.textContent = due>0.5 ? ('Balance due ₹'+inr(due)) : (due<-0.5 ? ('Advance ₹'+inr(-due)) : '');
+  const inactive=!isActive(view.y,view.m);
+  document.getElementById('startBanner').style.display=inactive?'block':'none';
+  document.getElementById('sbMonth').textContent=MON[view.m]+' '+view.y;
 }
 function animateAmt(from,to){const el=document.getElementById('amt');const t0=performance.now(),dur=600;
   (function f(t){let p=Math.min(1,(t-t0)/dur);p=1-Math.pow(1-p,3);
@@ -431,7 +451,7 @@ function openDay(d){editDay=d;editTmp=qty(view.y,view.m,d);
 function updSheet(){document.getElementById('qVal').textContent=trim(editTmp)}
 function step(v){editTmp=Math.max(0,editTmp+v);updSheet()}
 function setQ(v){editTmp=v;updSheet()}
-function saveDay(){ov[dk(view.y,view.m,editDay)]=trim(editTmp);saveAll();render();closeAll()}
+function saveDay(){act[mk(view.y,view.m)]=true;ov[dk(view.y,view.m,editDay)]=trim(editTmp);saveAll();render();closeAll()}
 function resetDay(){delete ov[dk(view.y,view.m,editDay)];saveAll();render();closeAll()}
 
 /* Settings */
@@ -464,8 +484,25 @@ function saveSettings(){
   cfg.rem.time=document.getElementById('remTime').value||'08:00';
   saveAll();scheduleReminder();render();closeAll();toast('Saved');
 }
-function resetMonth(){if(confirm('Clear all edits for '+MON[view.m]+' '+view.y+'?')){
-  const dn=daysIn(view.y,view.m);for(let d=1;d<=dn;d++)delete ov[dk(view.y,view.m,d)];saveAll();render();closeAll();}}
+function resetMonth(){if(confirm('Clear all entries, edits and payment for '+MON[view.m]+' '+view.y+'?')){
+  const dn=daysIn(view.y,view.m);for(let d=1;d<=dn;d++)delete ov[dk(view.y,view.m,d)];
+  delete act[mk(view.y,view.m)];delete pay[mk(view.y,view.m)];
+  saveAll();render();closeAll();toast('Month reset');}}
+function resetAllData(){
+  if(!confirm('Erase ALL data for every month, including payments and settings? This cannot be undone.'))return;
+  try{['mc.ov','mc.pay','mc.active','mc.cfg'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+  ov={};pay={};act={};
+  cfg={price:60,mode:'flat',def:1.5,week:[1.5,1.5,1.5,1.5,1.5,1.5,1.5],vendor:'',rem:{on:false,time:'08:00'}};
+  view=curReal();
+  scheduleReminder();render();closeAll();toast('All data erased');
+}
+function testReminder(){
+  if(window.MilkNative&&window.MilkNative.testNotification){try{window.MilkNative.testNotification();toast('Test reminder sent');}catch(e){toast('Could not send');}return;}
+  if('Notification' in window){
+    if(Notification.permission==='granted'){new Notification('🥛 Milk Calculator',{body:'This is a test reminder'});toast('Test reminder sent');}
+    else{Notification.requestPermission().then(p=>{if(p==='granted'){new Notification('🥛 Milk Calculator',{body:'This is a test reminder'});toast('Test reminder sent');}else toast('Allow notifications first');});}
+  } else toast('Install the app to use reminders');
+}
 
 /* Reminder (best-effort; native scheduling used in the APK build) */
 function scheduleReminder(){

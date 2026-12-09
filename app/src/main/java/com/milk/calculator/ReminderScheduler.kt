@@ -43,10 +43,12 @@ object ReminderScheduler {
         }
         if (c.timeInMillis <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_MONTH, 1)
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        am.setInexactRepeating(
-            AlarmManager.RTC_WAKEUP, c.timeInMillis,
-            AlarmManager.INTERVAL_DAY, pendingAlarm(ctx)
-        )
+        val canExact = if (android.os.Build.VERSION.SDK_INT >= 31) am.canScheduleExactAlarms() else true
+        if (canExact) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.timeInMillis, pendingAlarm(ctx))
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, c.timeInMillis, pendingAlarm(ctx))
+        }
     }
 
     fun cancel(ctx: Context) {
