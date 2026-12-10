@@ -193,42 +193,146 @@
     padding:10px 18px;border-radius:30px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* Splash */
-  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    background:radial-gradient(700px 400px at 50% 35%,rgba(108,155,255,.18),transparent 60%),linear-gradient(165deg,#090d19,#141a30);
-    animation:splashOut .7s ease 2.5s forwards}
-  @keyframes splashOut{to{opacity:0;visibility:hidden}}
-  #splash .ring{position:absolute;width:150px;height:150px;border-radius:50%;border:1px solid rgba(237,210,154,.45);
-    top:38%;animation:ringPulse 1.9s ease-out infinite}
-  @keyframes ringPulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.6);opacity:0}}
-  #splash svg{width:86px;height:86px;opacity:0;transform:scale(.6);z-index:1;
-    animation:bottleIn .9s cubic-bezier(.2,.8,.3,1.25) .1s forwards}
-  @keyframes bottleIn{to{opacity:1;transform:scale(1)}}
-  #splash .st{font-family:var(--serif);font-size:27px;margin-top:18px;opacity:0;transform:translateY(10px);
-    background:linear-gradient(120deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-    animation:upFade .6s ease .5s forwards}
-  #splash .sd{font-size:12px;color:var(--muted);margin-top:4px;opacity:0;transform:translateY(8px);animation:upFade .6s ease .8s forwards}
-  #splash .by{margin-top:30px;font-size:12.5px;color:var(--gold);opacity:0;transform:translateY(8px);letter-spacing:.3px;animation:upFade .6s ease 1.15s forwards}
-  #splash .by b{font-weight:700}
-  #splash .vil{font-size:11px;color:var(--muted);margin-top:3px;opacity:0;animation:upFade .6s ease 1.45s forwards}
-  @keyframes upFade{to{opacity:1;transform:translateY(0)}}
+  /* Cinematic splash */
+  #splashOverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(600px 440px at 50% 40%,rgba(108,155,255,.15),transparent 60%),linear-gradient(170deg,#0a0f1f,#141a30 60%,#0b1020);
+    transition:opacity .6s ease}
+  #splashOverlay.done{opacity:0;pointer-events:none}
+  #splashOverlay .stage{position:relative;width:300px;height:620px;animation:spBreathe 7s ease-in-out infinite}
+  @keyframes spBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+  #splashOverlay .parts{position:absolute;inset:0;overflow:hidden}
+  #splashOverlay .parts i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:0;filter:blur(.5px)}
+  #splashOverlay .run .parts i{animation:spRise 5s linear infinite}
+  @keyframes spRise{0%{transform:translateY(0) scale(.5);opacity:0}12%{opacity:.75}70%{opacity:.4}100%{transform:translateY(-460px) scale(1);opacity:0}}
+  #splashOverlay .sweep{position:absolute;top:0;left:-60%;width:55%;height:100%;pointer-events:none;z-index:6;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-12deg);opacity:0}
+  #splashOverlay .run .sweep{animation:spSweep 1.1s ease-in-out 2.5s}
+  @keyframes spSweep{0%{left:-60%;opacity:0}22%{opacity:1}100%{left:140%;opacity:0}}
+  #splashOverlay .bottle{position:absolute;left:71px;top:72px;width:110px;height:120px;z-index:4;opacity:0;transform:translateY(-70px)}
+  #splashOverlay .run .bottle{animation:spBottleIn .7s cubic-bezier(.2,.8,.3,1) .45s forwards, spBottleOut .6s ease 2.55s forwards}
+  @keyframes spBottleIn{to{opacity:1;transform:translateY(0)}}
+  @keyframes spBottleOut{to{opacity:0;transform:translateY(-34px)}}
+  #splashOverlay .run .bottle svg{animation:spTilt 1.4s ease-in-out 1.0s}
+  @keyframes spTilt{0%,100%{transform:rotate(0deg)}40%,70%{transform:rotate(4deg)}}
+  #splashOverlay .streamWrap{position:absolute;left:146px;top:96px;width:10px;height:56px;z-index:3;transform-origin:top center;transform:scaleY(0)}
+  #splashOverlay .run .streamWrap{animation:spPourGrow .18s ease-out .95s forwards, spPourStop .2s ease 2.45s forwards}
+  @keyframes spPourGrow{to{transform:scaleY(1)}}
+  @keyframes spPourStop{to{transform:scaleY(0);opacity:0}}
+  #splashOverlay .stream{position:absolute;inset:0;border-radius:5px;
+    background:linear-gradient(90deg,rgba(255,255,255,.4),#fff 38%,#fff 62%,rgba(255,255,255,.4));box-shadow:0 0 14px rgba(255,255,255,.7)}
+  #splashOverlay .run .stream{animation:spWob .5s ease-in-out .95s infinite}
+  @keyframes spWob{0%,100%{transform:translateX(0) scaleX(1)}50%{transform:translateX(1.5px) scaleX(.82)}}
+  #splashOverlay .pourlip{position:absolute;left:143px;top:90px;width:16px;height:13px;border-radius:50%;background:#fff;z-index:4;opacity:0;box-shadow:0 0 8px rgba(255,255,255,.5)}
+  #splashOverlay .run .pourlip{animation:spLip .2s ease .9s forwards, spLipOut .2s ease 2.45s forwards}
+  @keyframes spLip{to{opacity:1}} @keyframes spLipOut{to{opacity:0}}
+  #splashOverlay .splashd{position:absolute;left:150px;top:150px;width:0;height:0;z-index:3}
+  #splashOverlay .splashd i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
+  #splashOverlay .run .splashd i{animation:spSpl .6s ease-out infinite}
+  #splashOverlay .run .splashd i:nth-child(1){animation-delay:1.05s;--sx:-20px;--sy:-16px}
+  #splashOverlay .run .splashd i:nth-child(2){animation-delay:1.25s;--sx:22px;--sy:-18px}
+  #splashOverlay .run .splashd i:nth-child(3){animation-delay:1.5s;--sx:-16px;--sy:-20px}
+  #splashOverlay .run .splashd i:nth-child(4){animation-delay:1.75s;--sx:18px;--sy:-14px}
+  #splashOverlay .run .splashd i:nth-child(5){animation-delay:2.0s;--sx:-12px;--sy:-18px}
+  @keyframes spSpl{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(.3)}}
+  #splashOverlay .glassWrap{position:absolute;top:96px;left:50px;width:200px;height:200px;z-index:2}
+  #splashOverlay .gpath{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 6px rgba(237,210,154,.35));stroke-dasharray:520;stroke-dashoffset:520}
+  #splashOverlay .run .gpath{animation:spDraw 1.1s ease .2s forwards}
+  @keyframes spDraw{to{stroke-dashoffset:0}}
+  #splashOverlay .milkG{transform:translateY(135px)}
+  #splashOverlay .run .milkG{animation:spFill 1.35s cubic-bezier(.3,.7,.3,1) 1.0s forwards}
+  @keyframes spFill{to{transform:translateY(0)}}
+  #splashOverlay .run .wave,#splashOverlay .run .wave2{animation:spWobble 2.2s ease-in-out 1.0s infinite}
+  @keyframes spWobble{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+  #splashOverlay .wave2{opacity:.4}
+  #splashOverlay .sglow{position:absolute;top:150px;left:75px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(237,210,154,.26),transparent 68%);opacity:0;filter:blur(6px)}
+  #splashOverlay .run .sglow{animation:spGlow 2s ease 1.9s forwards}
+  @keyframes spGlow{0%{opacity:0;transform:scale(.7)}50%{opacity:1}100%{opacity:.55;transform:scale(1.05)}}
+  #splashOverlay .title{position:absolute;top:336px;width:100%;text-align:center}
+  #splashOverlay .title .line{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:.5px;line-height:1.15;color:#f4efe2;text-shadow:0 0 20px rgba(237,210,154,.3)}
+  #splashOverlay .title .line.g{color:var(--gold)}
+  #splashOverlay .title .line span{display:inline-block;opacity:0;transform:translateY(16px);filter:blur(8px)}
+  #splashOverlay .run .title .line span{animation:spLetter .55s cubic-bezier(.2,.8,.3,1) forwards;animation-delay:calc(2.6s + var(--i)*.04s)}
+  @keyframes spLetter{to{opacity:1;transform:translateY(0);filter:blur(0)}}
+  #splashOverlay .tag{position:absolute;top:410px;width:100%;text-align:center;color:var(--muted);font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:0}
+  #splashOverlay .run .tag{animation:spUp .7s ease 3.0s forwards}
+  #splashOverlay .burst{position:absolute;top:512px;left:150px;width:0;height:0;z-index:1}
+  #splashOverlay .burst i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;filter:blur(.4px)}
+  #splashOverlay .run .burst i{animation:spBurst 1.1s ease-out 3.35s}
+  @keyframes spBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(1)}}
+  #splashOverlay .by{position:absolute;top:470px;width:100%;text-align:center}
+  #splashOverlay .hair{width:46px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transform:scaleX(0)}
+  #splashOverlay .run .hair{animation:spHair .8s ease 3.0s forwards}
+  @keyframes spHair{to{opacity:1;transform:scaleX(1)}}
+  #splashOverlay .by .dev{color:var(--muted);font-size:10.5px;letter-spacing:3px;text-transform:uppercase;opacity:0}
+  #splashOverlay .run .by .dev{animation:spUp .6s ease 3.15s forwards}
+  #splashOverlay .nmWrap{position:relative;display:inline-block;margin-top:8px}
+  #splashOverlay .nmGlow{position:absolute;inset:-30px -40px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(237,210,154,.4),transparent 70%);filter:blur(8px)}
+  #splashOverlay .run .nmGlow{animation:spNmGlow 1.4s ease 3.3s forwards}
+  @keyframes spNmGlow{0%{opacity:0;transform:scale(.4)}45%{opacity:1}100%{opacity:.5;transform:scale(1)}}
+  #splashOverlay .nm{position:relative;font-family:var(--serif);font-size:28px;font-weight:600;color:var(--gold);letter-spacing:.5px;opacity:0;transform:scale(.5);filter:blur(10px);text-shadow:0 0 26px rgba(237,210,154,.5)}
+  #splashOverlay .run .nm{animation:spName 1.05s cubic-bezier(.2,.9,.25,1.35) 3.35s forwards}
+  @keyframes spName{0%{opacity:0;transform:scale(.5);filter:blur(10px)}55%{opacity:1}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+  #splashOverlay .uline{width:0;height:2px;margin:8px auto 0;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  #splashOverlay .run .uline{animation:spUline .7s ease 3.95s forwards}
+  @keyframes spUline{to{width:150px}}
+  #splashOverlay .vil{font-size:11.5px;color:var(--muted);margin-top:10px;letter-spacing:4px;opacity:0}
+  #splashOverlay .run .vil{animation:spUp .7s ease 4.1s forwards}
+  @keyframes spUp{to{opacity:1;transform:translateY(0)}}
 
   .credit{text-align:center;margin-top:22px;font-size:10.5px;color:var(--muted);letter-spacing:.3px;opacity:.75}
   .credit b{color:var(--gold);font-weight:600}
 </style>
 </head>
 <body>
-<div id="splash">
-  <span class="ring"></span>
-  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <path d="M43,24 L57,24 L57,31 L43,31 Z" fill="#edd29a"/>
-    <path d="M45,31 L55,31 L55,39 C55,44 64,48 64,56 L64,76 C64,79 62,81 59,81 L41,81 C38,81 36,79 36,76 L36,56 C36,48 45,44 45,39 Z" fill="#ffffff"/>
-    <rect x="36" y="54" width="28" height="9" fill="#edd29a"/>
-  </svg>
-  <div class="st">Milk Calculator</div>
-  <div class="sd">Track every drop</div>
-  <div class="by">Developed by <b>Naveen Singh</b></div>
-  <div class="vil">Gahmar</div>
+<div id="splashOverlay">
+  <div class="stage run" id="splashStage">
+    <div class="parts">
+      <i style="left:18%;animation-delay:.2s"></i><i style="left:30%;animation-delay:1.4s"></i>
+      <i style="left:44%;animation-delay:.7s"></i><i style="left:58%;animation-delay:2.1s"></i>
+      <i style="left:68%;animation-delay:1.0s"></i><i style="left:80%;animation-delay:.4s"></i>
+      <i style="left:26%;animation-delay:2.6s"></i><i style="left:52%;animation-delay:3.4s"></i>
+      <i style="left:74%;animation-delay:2.9s"></i><i style="left:38%;animation-delay:4.0s"></i>
+    </div>
+    <div class="sglow"></div>
+    <div class="bottle">
+      <svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(28 55 60)">
+          <path fill="#ffffff" stroke="#edd29a" stroke-width="2.5" stroke-linejoin="round"
+            d="M38,42 Q38,31 47,29 L47,17 Q47,13 55,13 Q63,13 63,17 L63,29 Q72,31 72,42 L72,104 Q72,110 66,110 L44,110 Q38,110 38,104 Z"/>
+          <rect x="40" y="54" width="32" height="9" rx="2" fill="#edd29a" opacity="0.9"/>
+        </g>
+      </svg>
+    </div>
+    <div class="pourlip"></div>
+    <div class="streamWrap"><div class="stream"></div></div>
+    <div class="splashd"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="glassWrap">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="spgin"><path d="M64,52 L136,52 L124,158 Q124,164 118,164 L82,164 Q76,164 76,158 Z"/></clipPath></defs>
+        <g clip-path="url(#spgin)">
+          <g class="milkG">
+            <path class="wave2" fill="#dbe7ff" d="M40,70 q20,-10 40,0 t40,0 t40,0 t40,0 L200,200 L40,200 Z"/>
+            <path class="wave" fill="#ffffff" d="M40,76 q20,-9 40,0 t40,0 t40,0 t40,0 L200,200 L40,200 Z"/>
+            <ellipse cx="92" cy="112" rx="8" ry="26" fill="#ffffff" opacity="0.35"/>
+          </g>
+        </g>
+        <path class="gpath" d="M64,52 L136,52 L124,158 Q124,164 118,164 L82,164 Q76,164 76,158 Z"/>
+      </svg>
+    </div>
+    <div class="title"><div class="line" id="spl1"></div><div class="line g" id="spl2"></div></div>
+    <div class="tag">Track every drop</div>
+    <div class="burst" id="spBurst"></div>
+    <div class="by">
+      <div class="hair"></div>
+      <div class="dev">Developed by</div>
+      <div class="nmWrap"><div class="nmGlow"></div><div class="nm">Naveen Singh</div></div>
+      <div class="uline"></div>
+      <div class="vil">GAHMAR</div>
+    </div>
+    <div class="sweep"></div>
+  </div>
 </div>
 
 <div class="aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
@@ -652,6 +756,24 @@ let tTimer;function toast(msg){const el=document.getElementById('toast');el.text
 
 render();
 scheduleReminder();
+</script>
+<script>
+(function(){
+  function spell(el,txt,base){el.innerHTML='';[].forEach.call(txt,function(c,i){
+    var s=document.createElement('span');s.style.setProperty('--i',base+i);
+    s.textContent=c===' '?' ':c;el.appendChild(s);});}
+  var l1=document.getElementById('spl1'),l2=document.getElementById('spl2');
+  if(l1)spell(l1,'Milk',0); if(l2)spell(l2,'Calculator',4);
+  var b=document.getElementById('spBurst');
+  if(b){for(var k=0;k<14;k++){var i=document.createElement('i');
+    var a=(k/14)*Math.PI*2,d=36+Math.random()*26;
+    i.style.setProperty('--tx',(Math.cos(a)*d).toFixed(1)+'px');
+    i.style.setProperty('--ty',(Math.sin(a)*d-6).toFixed(1)+'px');
+    i.style.animationDelay=(3.35+Math.random()*0.15)+'s';b.appendChild(i);}}
+  var ov=document.getElementById('splashOverlay');
+  setTimeout(function(){if(ov){ov.classList.add('done');
+    setTimeout(function(){ov.style.display='none';},700);}},4900);
+})();
 </script>
 </body>
 </html>
